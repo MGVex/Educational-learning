@@ -1,0 +1,240 @@
+// Games Database
+const games = [
+    {
+        id: 1,
+        title: "Snake Game",
+        category: "casual",
+        emoji: "🐍",
+        description: "Classic snake game - collect food and grow your snake!",
+        url: "https://playsnake.org/"
+    },
+    {
+        id: 2,
+        title: "2048",
+        category: "puzzle",
+        emoji: "🔢",
+        description: "Combine numbers to reach 2048!",
+        url: "https://play2048.co/"
+    },
+    {
+        id: 3,
+        title: "Tetris",
+        category: "puzzle",
+        emoji: "⬛",
+        description: "Classic Tetris - stack the falling blocks!",
+        url: "https://tetris.com/play-tetris"
+    },
+    {
+        id: 4,
+        title: "Flappy Bird",
+        category: "action",
+        emoji: "🐦",
+        description: "Guide the bird through the pipes!",
+        url: "https://flappybird.io/"
+    },
+    {
+        id: 5,
+        title: "Pac-Man",
+        category: "action",
+        emoji: "👻",
+        description: "Eat dots and avoid ghosts!",
+        url: "https://pacman.playclassic.games/"
+    },
+    {
+        id: 6,
+        title: "Chess",
+        category: "strategy",
+        emoji: "♞",
+        description: "Play chess against the computer!",
+        url: "https://www.chess.com/play/online"
+    },
+    {
+        id: 7,
+        title: "Checkers",
+        category: "strategy",
+        emoji: "🎲",
+        description: "Classic checkers game!",
+        url: "https://www.chess.com/play/checkers"
+    },
+    {
+        id: 8,
+        title: "Wordle",
+        category: "puzzle",
+        emoji: "🔤",
+        description: "Guess the word in 6 tries!",
+        url: "https://www.nytimes.com/games/wordle/index.html"
+    },
+    {
+        id: 9,
+        title: "Among Us",
+        category: "adventure",
+        emoji: "👨‍🚀",
+        description: "Social deduction game - find the impostor!",
+        url: "https://innersloth.itch.io/among-us"
+    },
+    {
+        id: 10,
+        title: "Dino Runner",
+        category: "action",
+        emoji: "🦖",
+        description: "Help the dinosaur jump over obstacles!",
+        url: "https://chromedino.com/"
+    },
+    {
+        id: 11,
+        title: "Sudoku",
+        category: "puzzle",
+        emoji: "🔲",
+        description: "Solve the number puzzle!",
+        url: "https://www.sudoku.com/"
+    },
+    {
+        id: 12,
+        title: "Mario",
+        category: "adventure",
+        emoji: "🍄",
+        description: "Help Mario jump and collect coins!",
+        url: "https://supermarioplay.com/"
+    },
+    {
+        id: 13,
+        title: "Crossy Road",
+        category: "casual",
+        emoji: "🚗",
+        description: "Cross the road and avoid traffic!",
+        url: "https://crossy-road.io/"
+    },
+    {
+        id: 14,
+        title: "Tower Defense",
+        category: "strategy",
+        emoji: "🏰",
+        description: "Defend your tower from waves of enemies!",
+        url: "https://html5.gamedistribution.com/towerdefense-gameflarecom/"
+    },
+    {
+        id: 15,
+        title: "Candy Crush",
+        category: "casual",
+        emoji: "🍬",
+        description: "Match candies to complete levels!",
+        url: "https://candycrushsaga.zynga.com/"
+    },
+    {
+        id: 16,
+        title: "Hangman",
+        category: "puzzle",
+        emoji: "🎪",
+        description: "Guess the word before running out of lives!",
+        url: "https://www.hangmanwordgame.com/"
+    }
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    displayGames(games);
+    setupEventListeners();
+});
+
+// Display Games
+function displayGames(gamesToShow) {
+    const gamesGrid = document.getElementById('gamesGrid');
+    gamesGrid.innerHTML = '';
+
+    if (gamesToShow.length === 0) {
+        gamesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">No games found. Try a different search or filter.</p>';
+        return;
+    }
+
+    gamesToShow.forEach(game => {
+        const gameCard = document.createElement('div');
+        gameCard.className = 'game-card';
+        gameCard.innerHTML = `
+            <div class="game-image">${game.emoji}</div>
+            <div class="game-info">
+                <h3>${game.title}</h3>
+                <span class="game-category">${game.category}</span>
+                <p class="game-description">${game.description}</p>
+                <button class="play-btn" onclick="playGame('${game.title}', '${game.url}', '${game.description}')">Play Now</button>
+            </div>
+        `;
+        gamesGrid.appendChild(gameCard);
+    });
+}
+
+// Filter Games
+function filterGames() {
+    let filtered = games;
+
+    // Apply category filter
+    if (currentFilter !== 'all') {
+        filtered = filtered.filter(game => game.category === currentFilter);
+    }
+
+    // Apply search filter
+    if (currentSearch) {
+        filtered = filtered.filter(game =>
+            game.title.toLowerCase().includes(currentSearch.toLowerCase()) ||
+            game.description.toLowerCase().includes(currentSearch.toLowerCase())
+        );
+    }
+
+    displayGames(filtered);
+}
+
+// Setup Event Listeners
+function setupEventListeners() {
+    // Category filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            currentFilter = e.target.dataset.filter;
+            filterGames();
+        });
+    });
+
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+
+    searchBtn.addEventListener('click', () => {
+        currentSearch = searchInput.value;
+        filterGames();
+    });
+
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            currentSearch = searchInput.value;
+            filterGames();
+        }
+    });
+
+    // Modal functionality
+    const modal = document.getElementById('gameModal');
+    const closeBtn = document.querySelector('.close');
+
+    closeBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        document.getElementById('gameFrame').src = '';
+    });
+
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.style.display = 'none';
+            document.getElementById('gameFrame').src = '';
+        }
+    });
+}
+
+// Play Game
+function playGame(title, url, description) {
+    const modal = document.getElementById('gameModal');
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDescription').textContent = description;
+    document.getElementById('gameFrame').src = url;
+    modal.style.display = 'block';
+}
